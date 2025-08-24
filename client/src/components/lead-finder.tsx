@@ -141,9 +141,11 @@ export default function LeadFinder({ onGenerateOutreach }: LeadFinderProps) {
                 <div className="space-y-3 mb-4">
                   <div>
                     <h4 className="text-sm font-medium text-sync-text mb-2">Potential Needs:</h4>
-                    <div className="text-sync-muted text-sm">
-                      {lead.potentialNeeds.join(', ')}
-                    </div>
+                    <ul className="text-sync-muted text-sm list-disc list-inside space-y-1">
+                      {lead.potentialNeeds.map((need, needIndex) => (
+                        <li key={needIndex}>{need}</li>
+                      ))}
+                    </ul>
                   </div>
                   
                   <div>
