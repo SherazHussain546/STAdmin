@@ -154,7 +154,7 @@ export default function LeadFinder({ onGenerateOutreach }: LeadFinderProps) {
                     <h4 className="text-sm font-medium text-sync-text mb-2">Suggested Services:</h4>
                     <div className="flex flex-wrap gap-2">
                       {lead.suggestedServices.map((service, serviceIndex) => (
-                        <Badge key={serviceIndex} className="bg-sync-primary bg-opacity-20 text-sync-primary">
+                        <Badge key={serviceIndex} className="bg-sync-primary bg-opacity-20 text-black">
                           {service}
                         </Badge>
                       ))}
