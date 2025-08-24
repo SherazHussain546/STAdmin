@@ -38,13 +38,13 @@ export default function LeadFinder({ onGenerateOutreach }: LeadFinderProps) {
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'high':
-        return 'bg-sync-primary bg-opacity-20 text-sync-primary';
+        return 'bg-red-100 text-red-800';
       case 'medium':
-        return 'bg-yellow-500 bg-opacity-20 text-yellow-400';
+        return 'bg-orange-100 text-orange-800';
       case 'low':
-        return 'bg-gray-500 bg-opacity-20 text-gray-400';
+        return 'bg-green-100 text-green-800';
       default:
-        return 'bg-sync-primary bg-opacity-20 text-sync-primary';
+        return 'bg-orange-100 text-orange-800';
     }
   };
 
@@ -141,12 +141,8 @@ export default function LeadFinder({ onGenerateOutreach }: LeadFinderProps) {
                 <div className="space-y-3 mb-4">
                   <div>
                     <h4 className="text-sm font-medium text-sync-text mb-2">Potential Needs:</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {lead.potentialNeeds.map((need, needIndex) => (
-                        <Badge key={needIndex} variant="secondary" className="bg-sync-bg text-sync-muted">
-                          {need}
-                        </Badge>
-                      ))}
+                    <div className="text-sync-muted text-sm">
+                      {lead.potentialNeeds.join(', ')}
                     </div>
                   </div>
                   
