@@ -1,0 +1,53 @@
+Project Goal: Create a complete, cross-platform mobile application for "SYNC TECH" called "SYNC Sales Hub". This app will be an internal tool for lead generation and sales outreach. It must be professional, fast, and easy to use on both iOS and Android devices.
+
+1. Core Application Structure & Technology:
+
+    Platform: React Native with Expo. This will allow for a single codebase for both iOS and Android.
+    Language: TypeScript.
+    UI Components: Use React Native Paper for a modern, Material Design component library that is easy to theme.
+    Navigation: Use React Navigation for screen transitions.
+    State Management: Use React's built-in Context API for managing application state.
+
+2. Branding & Theme:
+
+    Logo: The SYNC TECH logo must be prominently displayed on the app's startup screen and in the header of the main screens. The logo consists of the text "SYNC" in white and "TECH" in a vibrant cyan-green (#10b981).
+    Color Theme: The application must use the following color palette, consistent with the SYNC TECH website's dark mode:
+        Primary/Accent Color: hsl(170, 80%, 45%) (Hex: #14c99e) - For buttons, active tabs, and interactive elements.
+        Background: hsl(240, 10%, 3.9%) (Hex: #09090b) - For all screen backgrounds.
+        Card/Surface Background: hsl(228, 9%, 14%) (Hex: #212429) - For UI cards and modal dialogs.
+        Text (Foreground): hsl(210, 20%, 98%) (Hex: #f9fafb) - For primary text.
+        Muted Text: hsl(217.9, 10.6%, 64.9%) (Hex: #9fa6b9) - For descriptions and subtitles.
+        Borders: hsl(228, 9%, 18%) (Hex: #2a2d33) - For input fields and separators.
+
+3. Application Screens & Features:
+
+The app will have a tab-based navigation system with two main tabs: "Lead Finder" and "Outreach".
+
+Screen 1: Lead Finder Tab
+
+    UI:
+        A clean screen with a header containing the SYNC TECH logo.
+        Two input fields: "Industry" (e.g., "Restaurants") and "Location" (e.g., "Dublin, Ireland").
+        A large "Find Leads" button.
+        A loading indicator that displays while the AI is working.
+        A list area to display the results. Each result should be in its own card.
+    Functionality (AI-Powered):
+        When the user taps "Find Leads", the app will call an AI flow.
+        AI Prompt for Lead Generation: You are an expert Business Development AI for SYNC TECH. Find 5 promising business leads in the [Industry] industry in [Location]. For each lead, provide the company name, website, a brief summary of their business, a list of their potential technology needs (e.g., "Outdated website", "No online booking"), and a list of suggested SYNC TECH services that would be a good fit (e.g., "Custom Web Development", "AI Automation"). Return this information as a structured JSON array.
+        The results are displayed in a list of cards. Each card shows the company name, summary, and a button that says "Generate Outreach".
+
+Screen 2: Outreach Generator Tab
+
+    UI:
+        This screen is initially empty. It is populated when the user taps "Generate Outreach" from the Lead Finder screen.
+        When activated, it displays the selected lead's information at the top.
+        It will have two main sections below: "Generated Cold Email" and "Generated Proposal Outline", both in collapsible sections.
+        Each section will have a "Copy" button.
+    Functionality (AI-Powered):
+        When the user navigates here, the app calls a second AI flow using the selected lead's data.
+        AI Prompt for Outreach Generation: You are an expert proposal writer for SYNC TECH. Based on the following lead information: [Company Name], [Company Summary], [Potential Needs], and [Suggested Services], generate: 1. A compelling, personalized cold email subject line and body. 2. A structured business proposal outline in markdown format. The email should be professional and reference their specific needs. The proposal outline should include sections like 'Understanding Your Needs', 'Proposed Solutions', 'Project Phases', and 'Expected Outcomes'. Return this as a structured JSON object containing 'emailSubject', 'emailBody', and 'proposalOutline'.
+        The generated text is displayed in the corresponding sections on the screen. The markdown for the proposal outline should be rendered correctly.
+
+4. Final Output Request:
+
+Generate the complete React Native (Expo) project structure with all the necessary files (App.tsx, screen components, navigation setup, etc.), including placeholder functions for the AI calls. Ensure the code is clean, well-commented, and follows modern TypeScript and React best practices. All UI elements must be styled according to the specified theme.
