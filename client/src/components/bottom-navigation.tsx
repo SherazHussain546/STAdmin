@@ -1,9 +1,9 @@
-import { Search, Email } from "@mui/icons-material";
+import { Search, Email, Receipt } from "@mui/icons-material";
 import { Button } from "@/components/ui/button";
 
 interface BottomNavigationProps {
-  activeTab: "leadFinder" | "outreach";
-  onTabChange: (tab: "leadFinder" | "outreach") => void;
+  activeTab: "leadFinder" | "outreach" | "invoice";
+  onTabChange: (tab: "leadFinder" | "outreach" | "invoice") => void;
 }
 
 export default function BottomNavigation({ activeTab, onTabChange }: BottomNavigationProps) {
@@ -12,23 +12,33 @@ export default function BottomNavigation({ activeTab, onTabChange }: BottomNavig
       <div className="flex">
         <Button
           onClick={() => onTabChange("leadFinder")}
-          className={`flex-1 py-4 px-6 flex flex-col items-center space-y-1 bg-transparent border-0 hover:bg-sync-border ${
+          className={`flex-1 py-3 px-2 flex flex-col items-center space-y-1 bg-transparent border-0 hover:bg-sync-border ${
             activeTab === "leadFinder" ? "text-sync-primary" : "text-sync-muted"
           }`}
           data-testid="tab-lead-finder"
         >
-          <Search className="text-xl" />
-          <span className="text-xs font-medium">Lead Finder</span>
+          <Search className="text-lg" />
+          <span className="text-xs font-medium">Leads</span>
         </Button>
         <Button
           onClick={() => onTabChange("outreach")}
-          className={`flex-1 py-4 px-6 flex flex-col items-center space-y-1 bg-transparent border-0 hover:bg-sync-border ${
+          className={`flex-1 py-3 px-2 flex flex-col items-center space-y-1 bg-transparent border-0 hover:bg-sync-border ${
             activeTab === "outreach" ? "text-sync-primary" : "text-sync-muted"
           }`}
           data-testid="tab-outreach"
         >
-          <Email className="text-xl" />
+          <Email className="text-lg" />
           <span className="text-xs font-medium">Outreach</span>
+        </Button>
+        <Button
+          onClick={() => onTabChange("invoice")}
+          className={`flex-1 py-3 px-2 flex flex-col items-center space-y-1 bg-transparent border-0 hover:bg-sync-border ${
+            activeTab === "invoice" ? "text-sync-primary" : "text-sync-muted"
+          }`}
+          data-testid="tab-invoice"
+        >
+          <Receipt className="text-lg" />
+          <span className="text-xs font-medium">Invoice</span>
         </Button>
       </div>
     </nav>

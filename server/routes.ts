@@ -1,8 +1,9 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
-import { leadSearchSchema, outreachRequestSchema } from "@shared/schema";
+import { leadSearchSchema, outreachRequestSchema, createInvoiceSchema } from "@shared/schema";
 import { generateLeads, generateOutreachContent } from "./services/openai";
+import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Lead search endpoint
@@ -33,6 +34,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error generating outreach:", error);
       res.status(500).json({ 
         message: error instanceof Error ? error.message : "Failed to generate outreach content" 
+      });
+    }
+  });
+
+  // Invoice endpoints
+  app.post("/api/invoices", async (req, res) => {
+    try {
+      const invoiceData = createInvoiceSchema.parse(req.body);
+      const invoice = await storage.createInvoice(invoiceData);
+      res.json(invoice);
+    } catch (error) {
+      console.error("Error creating invoice:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to create invoice" 
+      });
+    }
+  });
+
+  app.get("/api/invoices", async (req, res) => {
+    try {
+      const invoices = await storage.getInvoices();
+      res.json(invoices);
+    } catch (error) {
+      console.error("Error fetching invoices:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch invoices" 
+      });
+    }
+  });
+
+  app.get("/api/invoices/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const invoice = await storage.getInvoice(id);
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      res.json(invoice);
+    } catch (error) {
+      console.error("Error fetching invoice:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch invoice" 
       });
     }
   });

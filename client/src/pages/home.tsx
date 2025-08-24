@@ -2,11 +2,12 @@ import { useState } from "react";
 import Header from "@/components/header";
 import LeadFinder from "@/components/lead-finder";
 import OutreachGenerator from "@/components/outreach-generator";
+import InvoiceGenerator from "@/components/invoice-generator";
 import BottomNavigation from "@/components/bottom-navigation";
 import ToastComponent from "@/components/toast";
 import { Lead } from "@/lib/types";
 
-type TabType = "leadFinder" | "outreach";
+type TabType = "leadFinder" | "outreach" | "invoice";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>("leadFinder");
@@ -39,6 +40,12 @@ export default function Home() {
             selectedLead={selectedLead}
             onCopy={showToastMessage}
             onSwitchToLeadFinder={() => setActiveTab("leadFinder")}
+          />
+        )}
+        
+        {activeTab === "invoice" && (
+          <InvoiceGenerator 
+            onCopy={showToastMessage}
           />
         )}
       </main>
