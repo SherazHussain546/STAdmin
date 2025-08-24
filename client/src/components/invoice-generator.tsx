@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Receipt, Add, Delete, ContentCopy, Save } from "@mui/icons-material";
+import { Receipt, Add, Delete, ContentCopy, Save, Download } from "@mui/icons-material";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Invoice, InvoiceItem } from "@/lib/types";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
+import jsPDF from "jspdf";
 
 interface InvoiceGeneratorProps {
   onCopy: (message: string) => void;
@@ -148,6 +149,178 @@ SYNC TECH
 
     const success = await copyToClipboard(invoiceText);
     onCopy(success ? "Invoice copied to clipboard!" : "Failed to copy invoice");
+  };
+
+  const downloadPDF = async () => {
+    if (!selectedInvoice) return;
+
+    try {
+      const pdf = new jsPDF();
+      const margin = 20;
+      let y = margin;
+
+      // Set font
+      pdf.setFont('helvetica');
+
+      // Header - SYNC TECH Logo
+      pdf.setFontSize(28);
+      pdf.setTextColor(255, 255, 255); // White
+      pdf.text('SYNC', margin, y);
+      const syncWidth = pdf.getTextWidth('SYNC');
+      
+      pdf.setTextColor(20, 201, 158); // Cyan color #14c99e
+      pdf.text('TECH', margin + syncWidth + 5, y);
+      
+      // Invoice title
+      pdf.setFontSize(24);
+      pdf.setTextColor(0, 0, 0);
+      pdf.text('INVOICE', 150, y);
+      
+      y += 15;
+      
+      // Invoice details
+      pdf.setFontSize(12);
+      pdf.text(`Invoice #: ${selectedInvoice.invoiceNumber}`, 150, y);
+      y += 10;
+      pdf.text(`Date: ${new Date(selectedInvoice.createdAt || '').toLocaleDateString()}`, 150, y);
+      y += 10;
+      
+      if (selectedInvoice.dueDate) {
+        pdf.text(`Due Date: ${new Date(selectedInvoice.dueDate).toLocaleDateString()}`, 150, y);
+        y += 10;
+      }
+      
+      y += 15;
+      
+      // From section
+      pdf.setFontSize(14);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text('FROM:', margin, y);
+      y += 8;
+      
+      pdf.setFontSize(12);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text('SYNC TECH', margin, y);
+      y += 6;
+      pdf.text('Technology Solutions Provider', margin, y);
+      y += 6;
+      pdf.text('Ireland', margin, y);
+      y += 15;
+      
+      // To section
+      pdf.setFontSize(14);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text('BILL TO:', margin, y);
+      y += 8;
+      
+      pdf.setFontSize(12);
+      pdf.setFont('helvetica', 'normal');
+      pdf.text(selectedInvoice.clientName, margin, y);
+      y += 6;
+      
+      if (selectedInvoice.clientEmail) {
+        pdf.text(selectedInvoice.clientEmail, margin, y);
+        y += 6;
+      }
+      
+      if (selectedInvoice.clientAddress) {
+        const addressLines = selectedInvoice.clientAddress.split('\n');
+        addressLines.forEach(line => {
+          pdf.text(line, margin, y);
+          y += 6;
+        });
+      }
+      
+      y += 15;
+      
+      // Items table header
+      pdf.setFontSize(12);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFillColor(240, 240, 240);
+      pdf.rect(margin, y - 5, 170, 10, 'F');
+      
+      pdf.text('Description', margin + 2, y);
+      pdf.text('Qty', 120, y);
+      pdf.text('Rate', 140, y);
+      pdf.text('Amount', 160, y);
+      y += 10;
+      
+      // Items
+      pdf.setFont('helvetica', 'normal');
+      selectedInvoice.items.forEach((item, index) => {
+        if (y > 250) { // Add new page if needed
+          pdf.addPage();
+          y = margin;
+        }
+        
+        // Alternate row colors
+        if (index % 2 === 0) {
+          pdf.setFillColor(250, 250, 250);
+          pdf.rect(margin, y - 5, 170, 8, 'F');
+        }
+        
+        pdf.text(item.description, margin + 2, y);
+        pdf.text(item.quantity.toString(), 120, y);
+        pdf.text(`€${item.rate}`, 140, y);
+        pdf.text(`€${item.amount.toFixed(2)}`, 160, y);
+        y += 8;
+      });
+      
+      y += 10;
+      
+      // Totals
+      const totalsX = 130;
+      pdf.setFont('helvetica', 'normal');
+      pdf.text('Subtotal:', totalsX, y);
+      pdf.text(`€${parseFloat(selectedInvoice.subtotal).toFixed(2)}`, 160, y);
+      y += 8;
+      
+      pdf.text(`Tax (${selectedInvoice.taxRate}%):`, totalsX, y);
+      pdf.text(`€${parseFloat(selectedInvoice.taxAmount).toFixed(2)}`, 160, y);
+      y += 8;
+      
+      // Total with line
+      pdf.setLineWidth(0.5);
+      pdf.line(totalsX, y - 2, 185, y - 2);
+      
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(14);
+      pdf.text('TOTAL:', totalsX, y + 5);
+      pdf.text(`€${parseFloat(selectedInvoice.total).toFixed(2)}`, 160, y + 5);
+      y += 20;
+      
+      // Notes
+      if (selectedInvoice.notes) {
+        y += 10;
+        pdf.setFontSize(12);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('Notes:', margin, y);
+        y += 8;
+        
+        pdf.setFont('helvetica', 'normal');
+        const noteLines = selectedInvoice.notes.split('\n');
+        noteLines.forEach(line => {
+          pdf.text(line, margin, y);
+          y += 6;
+        });
+      }
+      
+      // Footer
+      y = 270; // Bottom of page
+      pdf.setFontSize(10);
+      pdf.setFont('helvetica', 'italic');
+      pdf.text('Thank you for your business!', margin, y);
+      pdf.text('SYNC TECH - Technology Solutions Provider', margin, y + 6);
+      
+      // Save the PDF
+      const fileName = `SYNC-${selectedInvoice.invoiceNumber}-${selectedInvoice.clientName.replace(/\s+/g, '')}.pdf`;
+      pdf.save(fileName);
+      
+      onCopy("PDF invoice downloaded successfully!");
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      onCopy("Failed to generate PDF. Please try again.");
+    }
   };
 
   const syncServices = [
@@ -481,21 +654,29 @@ SYNC TECH
             </CardContent>
           </Card>
 
-          <div className="flex gap-4">
+          <div className="flex gap-3">
             <Button
               onClick={copyInvoice}
               className="flex-1 bg-sync-primary text-white"
               data-testid="button-copy-invoice"
             >
               <ContentCopy className="w-4 h-4 mr-2" />
-              Copy Invoice
+              Copy
+            </Button>
+            <Button
+              onClick={downloadPDF}
+              className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+              data-testid="button-download-pdf"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              PDF
             </Button>
             <Button
               onClick={() => setSelectedInvoice(null)}
               className="flex-1 bg-sync-surface border border-sync-border text-sync-text"
               data-testid="button-create-new"
             >
-              Create New
+              New
             </Button>
           </div>
         </div>
